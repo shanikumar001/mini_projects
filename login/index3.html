@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Animated Login</title>
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+            background: radial-gradient(circle, #0c0c28 0%, #000 100%);
+            perspective: 1000px;
+        }
+
+        #bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            transform-style: preserve-3d;
+        }
+
+        .login-form {
+            background: rgba(12, 12, 40, 0.7);
+            padding: 50px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform: rotateY(0deg);
+        }
+
+        .login-form:hover {
+            transform: rotateY(5deg) scale(1.02);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .login-form h2 {
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 0;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            outline: none;
+            color: #fff;
+            font-size: 18px;
+            border-image: linear-gradient(90deg, #6a11cb, #2575fc) 1;
+            transition: border-image 0.5s ease, transform 0.3s ease;
+        }
+
+        .input-group input:focus {
+            transform: scale(1.02);
+            border-image: linear-gradient(90deg, #ff7e5f, #feb47b) 1;
+        }
+        
+        .input-group label {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            color: rgba(255, 255, 255, 0.6);
+            transition: 0.5s ease-in-out;
+            pointer-events: none;
+            font-size: 16px;
+        }
+
+        .input-group input:focus ~ label,
+        .input-group input:valid ~ label {
+            top: -20px;
+            font-size: 14px;
+            color: #ff7e5f;
+            text-shadow: 0 0 5px rgba(255, 126, 95, 0.5);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            border: none;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 30px rgba(37, 117, 252, 0.6);
+        }
+
+        .forgot-password a {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 15px;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #2575fc;
+            transform: scale(1.05);
+            text-shadow: 0 0 5px #2575fc;
+        }
+    </style>
+
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.158.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.158.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <canvas id="bg"></canvas>
+    <div class="login-container">
+        <form class="login-form">
+            <h2>Login</h2>
+            <div class="input-group">
+                <input type="text" id="username" required>
+                <label for="username">Username</label>
+            </div>
+            <div class="input-group">
+                <input type="password" id="password" required>
+                <label for="password">Password</label>
+            </div>
+            <button type="submit">Log In</button>
+            <div class="forgot-password">
+                <a href="#">Forgot password?</a>
+            </div>
+        </form>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // Set up the scene, camera, and renderer
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg') });
+
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 5;
+
+        // Create a particle system
+        const particleGeometry = new THREE.BufferGeometry();
+        const particleCount = 5000;
+        const positions = new Float32Array(particleCount * 3);
+
+        for (let i = 0; i < particleCount * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 200;
+        }
+
+        particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const particleMaterial = new THREE.PointsMaterial({
+            color: 0x6a11cb,
+            size: 0.1,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const particleMesh = new THREE.Points(particleGeometry, particleMaterial);
+        scene.add(particleMesh);
+
+        // Add a second, more vibrant particle system
+        const vibrantParticles = new THREE.Points(
+            new THREE.BufferGeometry(),
+            new THREE.PointsMaterial({
+                color: 0x2575fc,
+                size: 0.2,
+                transparent: true,
+                opacity: 0.6
+            })
+        );
+        const vibrantPositions = new Float32Array(2000 * 3);
+        for (let i = 0; i < vibrantPositions.length; i++) {
+            vibrantPositions[i] = (Math.random() - 0.5) * 150;
+        }
+        vibrantParticles.geometry.setAttribute('position', new THREE.BufferAttribute(vibrantPositions, 3));
+        scene.add(vibrantParticles);
+
+        // Create a simple light
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        // Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Animate the main particles
+            const positions = particleMesh.geometry.attributes.position.array;
+            for (let i = 0; i < positions.length; i += 3) {
+                positions[i + 1] -= 0.05;
+                if (positions[i + 1] < -100) {
+                    positions[i + 1] = 100;
+                }
+            }
+            particleMesh.geometry.attributes.position.needsUpdate = true;
+            particleMesh.rotation.y += 0.0005;
+
+            // Animate the vibrant particles
+            const vibrantPos = vibrantParticles.geometry.attributes.position.array;
+            for (let i = 0; i < vibrantPos.length; i += 3) {
+                vibrantPos[i + 1] -= 0.1;
+                if (vibrantPos[i + 1] < -100) {
+                    vibrantPos[i + 1] = 100;
+                }
+            }
+            vibrantParticles.geometry.attributes.position.needsUpdate = true;
+            vibrantParticles.rotation.x += 0.0002;
+
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resizing
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>

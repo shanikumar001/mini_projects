@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Drawer</title>
+<style>
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: #131313;
+  margin: 0;
+  font-family: Arial;
+}
+
+.container {
+  position: relative;
+}
+
+img, canvas {
+  width: 350px;
+  height: 500px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: crimson;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #ff4b4b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <img id="image" src="https://picsum.photos/350/500?random=1" />
+
+  <!-- Drawing Canvas -->
+  <canvas id="drawCanvas"></canvas>
+</div>
+
+<button id="changeImgBtn">Change Image</button>
+
+<script>
+const img = document.getElementById("image");
+const canvas = document.getElementById("drawCanvas");
+const ctx = canvas.getContext("2d");
+const changeBtn = document.getElementById("changeImgBtn");
+
+// Canvas size match image
+canvas.width = img.width;
+canvas.height = img.height;
+
+let drawing = false;
+
+// Mouse events
+canvas.addEventListener("mousedown", () => drawing = true);
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mousemove", draw);
+
+// Touch events (mobile)
+canvas.addEventListener("touchstart", () => drawing = true);
+canvas.addEventListener("touchend", () => drawing = false);
+canvas.addEventListener("touchmove", (e) => {
+  let touch = e.touches[0];
+  draw({ clientX: touch.clientX, clientY: touch.clientY });
+});
+
+// Draw function
+function draw(e) {
+  if (!drawing) return;
+
+  let rect = canvas.getBoundingClientRect();
+  let x = e.clientX - rect.left;
+  let y = e.clientY - rect.top;
+
+  ctx.fillStyle = "red"; // dot color
+  ctx.beginPath();
+  ctx.arc(x, y, 4, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Change image
+changeBtn.addEventListener("click", () => {
+  img.src = `https://picsum.photos/350/500?random=${Math.random()}`;
+  
+  // Clear drawing
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+});
+</script>
+
+</body>
+</html>

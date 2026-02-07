@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Solar System</title>
+    <style>
+        /* Basic CSS reset and styling */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #00000a;
+            font-family: 'Inter', sans-serif;
+            color: white;
+        }
+        /* The container for the 3D scene */
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+        /* Info panel styling */
+        .info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 10px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+        }
+        .info h1 {
+            font-size: 1.5rem;
+            margin: 0 0 5px 0;
+        }
+        .info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+    </style>
+    <!-- Google Fonts import -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="container"></div>
+    <div class="info">
+        <h1>Solar System</h1>
+        <p>Drag to rotate, scroll to zoom, right-click to pan.</p>
+    </div>
+
+    <!-- three.js library for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- OrbitControls for camera interaction -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        let scene, camera, renderer, controls;
+        const planetObjects = [];
+
+        /**
+         * Initializes the scene, camera, renderer, and all celestial objects.
+         */
+        function init() {
+            const container = document.getElementById('container');
+
+            // --- Scene and Camera ---
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+            camera.position.set(0, 70, 200);
+
+            // --- Renderer ---
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true; // Enable shadows
+            container.appendChild(renderer.domElement);
+            
+            // --- Controls ---
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.minDistance = 20;
+            controls.maxDistance = 800;
+
+            // --- Lighting ---
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.05);
+            scene.add(ambientLight);
+
+            // --- Create Starfield ---
+            const starGeometry = new THREE.BufferGeometry();
+            const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 });
+            const starVertices = [];
+            for (let i = 0; i < 10000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                starVertices.push(x, y, z);
+            }
+            starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+            const stars = new THREE.Points(starGeometry, starMaterial);
+            scene.add(stars);
+
+            // --- Create Sun ---
+            const sunGeometry = new THREE.SphereGeometry(16, 32, 32);
+            const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffdd88, map: createGlowTexture() });
+            const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+            scene.add(sun);
+            const pointLight = new THREE.PointLight(0xffdd88, 2, 1000);
+            pointLight.castShadow = true;
+            sun.add(pointLight);
+
+            // --- Create Planets ---
+            // Data: [name, color, size, distance, speed]
+            const planetData = [
+                { name: 'Mercury', color: 0x8c8c8c, size: 2, distance: 30, speed: 0.04 },
+                { name: 'Venus', color: 0xa57c1b, size: 3, distance: 50, speed: 0.02 },
+                { name: 'Earth', color: 0x0077be, size: 3.2, distance: 75, speed: 0.01 },
+                { name: 'Mars', color: 0xc1440e, size: 2.5, distance: 100, speed: 0.008 },
+                { name: 'Jupiter', color: 0xab8f6f, size: 8, distance: 140, speed: 0.004 },
+                { name: 'Saturn', color: 0xf0d3a5, size: 7, distance: 190, speed: 0.002, rings: { inner: 9, outer: 14 } },
+                { name: 'Uranus', color: 0xace5ee, size: 5, distance: 240, speed: 0.001 },
+                { name: 'Neptune', color: 0x3f54ba, size: 4.8, distance: 290, speed: 0.0005 },
+            ];
+
+            planetData.forEach(p => createPlanet(p.name, p.color, p.size, p.distance, p.speed, p.rings));
+
+            // --- Event Listeners ---
+            window.addEventListener('resize', onWindowResize, false);
+        }
+        
+        /**
+         * Creates a planet and its orbit.
+         */
+        function createPlanet(name, color, size, distance, speed, rings) {
+            const planetGeometry = new THREE.SphereGeometry(size, 32, 32);
+            const planetMaterial = new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 });
+            const planet = new THREE.Mesh(planetGeometry, planetMaterial);
+            planet.castShadow = true;
+            planet.receiveShadow = true;
+            
+            const orbitObject = new THREE.Object3D();
+            orbitObject.add(planet);
+            scene.add(orbitObject);
+
+            planet.position.x = distance;
+
+            // Create rings if specified (for Saturn)
+            if (rings) {
+                const ringGeometry = new THREE.RingGeometry(rings.inner, rings.outer, 64);
+                const ringMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xcccccc,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                ring.rotation.x = -0.5 * Math.PI;
+                planet.add(ring);
+            }
+            
+            // Draw the orbit path
+            const orbitGeometry = new THREE.BufferGeometry().setFromPoints(
+                new THREE.Path().absarc(0, 0, distance, 0, Math.PI * 2, false).getSpacedPoints(128)
+            );
+            const orbitMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 });
+            const orbitLine = new THREE.Line(orbitGeometry, orbitMaterial);
+            orbitLine.rotation.x = Math.PI / 2;
+            scene.add(orbitLine);
+
+            planetObjects.push({ mesh: planet, orbit: orbitObject, speed: speed });
+        }
+        
+        /**
+         * Creates a canvas texture for the Sun's glow.
+         */
+        function createGlowTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const context = canvas.getContext('2d');
+            const gradient = context.createRadialGradient(
+                canvas.width / 2, canvas.height / 2, 0,
+                canvas.width / 2, canvas.height / 2, canvas.width / 2
+            );
+            gradient.addColorStop(0.1, 'rgba(255, 220, 130, 1)');
+            gradient.addColorStop(0.4, 'rgba(255, 180, 50, 0.8)');
+            gradient.addColorStop(1, 'rgba(255, 100, 0, 0)');
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        /**
+         * Handles window resize events.
+         */
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * The main animation loop.
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Animate planets
+            planetObjects.forEach(p => {
+                p.orbit.rotation.y += p.speed; // Orbit around sun
+                p.mesh.rotation.y += 0.01;      // Rotate on own axis
+            });
+            
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // --- Start the application ---
+        init();
+        animate();
+
+    </script>
+</body>
+</html>

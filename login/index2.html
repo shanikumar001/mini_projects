@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Futuristic Login — Fixed (clickable inputs)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05060a;
+    --accent: #00f6ff;
+    --accent-2: #9b4cff;
+    --muted: #9fb0c8;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#03040a 0%, #070914 60%);font-family:Inter,system-ui,Arial;overflow:hidden}
+  /* Background canvas (Three.js) */
+  canvas#canvas-bg {
+    position:fixed;
+    inset:0;
+    z-index:0;                 /* behind UI */
+    pointer-events: none;      /* <-- CRITICAL: don't block clicks */
+    display:block;
+  }
+
+  /* subtle animated overlay lines */
+  .bg-overlay {
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events: none;      /* <-- also don't block clicks */
+    background: linear-gradient(180deg, rgba(3,6,12,0.12), rgba(3,6,12,0.18) 40%, rgba(3,6,12,0.25));
+  }
+
+  /* center wrapper */
+  .wrap {
+    position:relative;
+    z-index: 10;               /* above backgrounds */
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 24px;
+    padding: 28px;
+    box-sizing: border-box;
+    pointer-events: auto;      /* ensure UI can be interacted with */
+  }
+
+  /* header */
+  .header {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    color: var(--muted);
+    z-index: 20;
+  }
+  .header h1{ margin:0; color:#eaf6ff; font-size:18px; }
+  .header p{ margin:6px 0 0; font-size:13px; color:var(--muted) }
+
+  /* the card */
+  .card {
+    width: 420px;
+    max-width: calc(100% - 40px);
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 16px 60px rgba(2,6,23,0.9), 0 0 30px rgba(0,246,255,0.04);
+    backdrop-filter: blur(8px) saturate(1.05);
+    transform-style: preserve-3d;
+    transition: transform 260ms cubic-bezier(.2,.9,.3,1), box-shadow 200ms;
+    position: relative;
+    z-index: 30;                /* ensure highest click priority */
+    pointer-events: auto;
+    will-change: transform;
+    animation: floaty 6s ease-in-out infinite;
+  }
+  @keyframes floaty { 0%{transform:translateY(0)}50%{transform:translateY(-6px)}100%{transform:translateY(0)} }
+
+  .card:hover {
+    transform: translateZ(6px) rotateX(0.8deg);
+    box-shadow: 0 28px 90px rgba(2,6,23,0.95), 0 0 80px rgba(0,246,255,0.06);
+  }
+
+  .brand { color:#fff; font-weight:700; font-size:20px; letter-spacing:0.6px }
+  .tag { color:var(--muted); font-size:12px }
+
+  form { margin-top:12px; display:flex; flex-direction:column; gap:12px; }
+
+  .field { position:relative; }
+  input {
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.06);
+    background: rgba(10,14,20,0.45);
+    color:#eaf6ff;
+    outline:none;
+    font-size:14px;
+    transition: box-shadow .18s, border-color .18s, transform .18s;
+  }
+  input::placeholder { color: rgba(160,180,200,0.4) }
+
+  /* floating label technique using placeholder-shown */
+  label.floating {
+    position:absolute;
+    left:14px; top:12px;
+    font-size:13px; color:var(--muted);
+    pointer-events:none;
+    transition: all .16s ease;
+    background: transparent;
+    padding: 0 6px;
+  }
+  input:focus + label.floating,
+  input:not(:placeholder-shown) + label.floating {
+    top:-10px; font-size:11px; color: var(--accent);
+    transform: translateY(0);
+  }
+
+  input:focus {
+    border-color: rgba(0,246,255,0.5);
+    box-shadow: 0 8px 28px rgba(0,246,255,0.06), inset 0 1px 0 rgba(255,255,255,0.02);
+    transform: translateY(-1px);
+  }
+
+  .row { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted) }
+  .btn {
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    font-weight:700;
+    cursor:pointer;
+    background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#001f26;
+    box-shadow: 0 10px 30px rgba(155,76,255,0.08), 0 6px 18px rgba(0,246,255,0.06);
+    transition: transform .16s, box-shadow .16s, filter .16s;
+  }
+  .btn:hover { transform: translateY(-4px) scale(1.01); filter:brightness(1.02) }
+
+  .small { margin-top:8px; font-size:13px; color:var(--muted); text-align:center }
+
+  /* responsive */
+  @media (max-width:460px) {
+    .card{ width:92vw; padding:20px }
+    .header{ left:10px; top:8px }
+  }
+</style>
+</head>
+<body>
+
+<!-- Three.js canvas (background) -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- subtle overlay not blocking interactions -->
+<div class="bg-overlay" aria-hidden="true"></div>
+
+<div class="wrap" role="main">
+  <div class="header" aria-hidden="false">
+    <h1>Coading</h1>
+    <p>Futuristic UI · Animated Background</p>
+  </div>
+
+  <div class="card" id="card" role="region" aria-label="Login panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div class="brand">SR.Coading</div>
+        <div class="tag">Secure Access Portal</div>
+      </div>
+      <div style="color:var(--muted);font-size:12px">v1.0</div>
+    </div>
+
+    <form id="loginForm" autocomplete="off" style="margin-top:12px">
+      <div class="field">
+        <input id="user" type="text" placeholder=" " required autocomplete="username" />
+        <label class="floating" for="user">Username</label>
+      </div>
+
+      <div class="field">
+        <input id="pass" type="password" placeholder=" " required autocomplete="current-password" />
+        <label class="floating" for="pass">Password</label>
+      </div>
+
+      <div class="row" style="margin-top:6px">
+        <label style="display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px">
+          <input type="checkbox" style="accent-color: var(--accent)"/> Remember
+        </label>
+        <a href="#" style="color:var(--accent);text-decoration:none;font-weight:600">Forgot?</a>
+      </div>
+
+      <button class="btn" type="submit" style="margin-top:8px">SIGN IN</button>
+      <div class="small">Don't have an account? <a href="#" style="color:var(--accent-2);text-decoration:none">Register</a></div>
+    </form>
+  </div>
+</div>
+
+<!-- Three.js (background points + connections). IMPORTANT: renderer.domElement will not accept pointer events -->
+<script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+<script>
+  // Lightweight animated particle network background
+  (function(){
+    const canvas = document.getElementById('canvas-bg');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:false });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.domElement.style.pointerEvents = 'none'; // ensure canvas never captures pointer events
+    renderer.domElement.style.zIndex = 0;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x03040a, 40, 140);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 500);
+    camera.position.set(0, 12, 36);
+
+    scene.add(new THREE.AmbientLight(0x8899aa, 0.35));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.6);
+    dir.position.set(-10, 20, 30);
+    scene.add(dir);
+
+    // Points
+    const COUNT = 100;
+    const radius = 28;
+    const pos = new Float32Array(COUNT * 3);
+    for (let i=0;i<COUNT;i++){
+      const phi = Math.acos(2*Math.random()-1);
+      const theta = Math.random()*Math.PI*2;
+      const r = radius * (0.45 + Math.random()*0.9);
+      pos[i*3]   = Math.sin(phi)*Math.cos(theta)*r;
+      pos[i*3+1] = (Math.random()-0.2) * 10;
+      pos[i*3+2] = Math.sin(phi)*Math.sin(theta)*r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color: 0x00f6ff, size:0.66, transparent:true, opacity:0.9, depthWrite:false });
+    const pts = new THREE.Points(geo, mat);
+    scene.add(pts);
+
+    // lines placeholder
+    const maxConn = 140;
+    const linePos = new Float32Array(maxConn * 6);
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x00f6ff, transparent:true, opacity:0.5 });
+    const lines = new THREE.LineSegments(lineGeo, lineMat);
+    scene.add(lines);
+
+    function updateConnections(){
+      const p = geo.attributes.position.array;
+      let idx = 0, pairs = 0;
+      const threshold = 140;
+      for (let i=0;i<COUNT;i++){
+        for (let j=i+1;j<COUNT && pairs<maxConn;j++){
+          const ix = i*3, jx = j*3;
+          const dx = p[ix]-p[jx], dy = p[ix+1]-p[jx+1], dz = p[ix+2]-p[jx+2];
+          const d2 = dx*dx + dy*dy + dz*dz;
+          if (d2 < threshold){
+            linePos[idx++] = p[ix];   linePos[idx++] = p[ix+1];   linePos[idx++] = p[ix+2];
+            linePos[idx++] = p[jx];   linePos[idx++] = p[jx+1];   linePos[idx++] = p[jx+2];
+            pairs++;
+          }
+        }
+      }
+      for (let k=idx;k<linePos.length;k++) linePos[k]=0;
+      lineGeo.attributes.position.needsUpdate = true;
+    }
+
+    let last = performance.now();
+    function animate(now){
+      requestAnimationFrame(animate);
+      const t = now*0.001;
+      const dt = (now-last)*0.001;
+      last = now;
+
+      // subtle per-point motion
+      const arr = geo.attributes.position.array;
+      for (let i=0;i<COUNT;i++){
+        const id = i*3;
+        arr[id]   += Math.sin(t*0.6 + i) * 0.0008;
+        arr[id+1] += Math.cos(t*0.8 + i*0.5) * 0.0009;
+        arr[id+2] += Math.sin(t*0.6 + i*0.3) * 0.0008;
+      }
+      geo.attributes.position.needsUpdate = true;
+
+      // very slow rotation for depth
+      scene.rotation.y = Math.sin(t*0.3) * 5;
+
+      updateConnections();
+
+      // shallow camera bob
+      camera.position.x = Math.sin(t*0.08)*0.6;
+      camera.position.y = 20 + Math.sin(t*0.6)*0.2;
+      camera.lookAt(0,0,0);
+
+      renderer.render(scene, camera);
+    }
+    animate(performance.now());
+
+    window.addEventListener('resize', ()=> {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  })();
+
+  // small form demo to show it's clickable
+  (function(){
+    const form = document.getElementById('loginForm');
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const u = document.getElementById('user').value.trim();
+      const p = document.getElementById('pass').value.trim();
+      if(!u || !p){
+        alert('Please enter username & password');
+        return;
+      }
+      // fake sign-in
+      alert('Welcome, ' + u + ' ✅');
+    });
+  })();
+</script>
+</body>
+</html>

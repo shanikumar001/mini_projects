@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Galaxy Simulation</title>
+    <style>
+        /* Basic CSS reset and styling for the body */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Inter', sans-serif;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+        }
+
+        /* Styling for the container that holds the canvas */
+        #container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Styling for the canvas element where the galaxy is rendered */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Styling for the title overlay */
+        .title {
+            color: blue;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            text-align: center;
+            padding: 10px 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            backdrop-filter: blur(5px);
+        }
+    </style>
+    <!-- Google Fonts import for 'Inter' -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="container">
+        <div class="title">Interactive Galaxy</div>
+    </div>
+
+    <!-- three.js library for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        let scene, camera, renderer, galaxy;
+
+        // Mouse coordinates for interaction
+        let mouseX = 0;
+        let mouseY = 0;
+
+        // Target rotation for smooth camera movement
+        let targetRotationX = 0;
+        let targetRotationY = 0;
+
+        // Window half dimensions for mouse calculation
+        const windowHalfX = window.innerWidth / 2;
+        const windowHalfY = window.innerHeight / 2;
+
+        /**
+         * Initializes the 3D scene, camera, and renderer.
+         */
+        function init() {
+            const container = document.getElementById('container');
+
+            // --- Scene Setup ---
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x000000, 0.0007);
+
+            // --- Camera Setup ---
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 3000);
+            camera.position.z = 1000;
+
+            // --- Renderer Setup ---
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+
+            // --- Galaxy Creation ---
+            const starCount = 50000;
+            const particles = new THREE.BufferGeometry();
+            const positions = new Float32Array(starCount * 3);
+
+            const color = new THREE.Color();
+            const colors = new Float32Array(starCount * 3);
+
+            const galaxyRadius = 1000;
+            const branchCount = 5;
+            const spin = 1;
+            const randomness = 0.5;
+
+            // Generate stars in a spiral galaxy pattern
+            for (let i = 0; i < starCount; i++) {
+                const i3 = i * 3;
+                
+                // Position
+                const radius = Math.random() * galaxyRadius;
+                const branchAngle = (i % branchCount) / branchCount * Math.PI * 2;
+                const spinAngle = radius * spin * 0.01;
+
+                const randomX = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * randomness * radius;
+                const randomY = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * randomness * radius;
+                const randomZ = Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * randomness * radius;
+
+                positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX;
+                positions[i3 + 1] = randomY;
+                positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ;
+                
+                // Color
+                const mixedColor = new THREE.Color('#ff6030'); // Orange-red core
+                const outerColor = new THREE.Color('#1560bd');  // Blue outer arms
+                mixedColor.lerp(outerColor, radius / galaxyRadius);
+
+                colors[i3] = mixedColor.r;
+                colors[i3 + 1] = mixedColor.g;
+                colors[i3 + 2] = mixedColor.b;
+            }
+
+            particles.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particles.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            // Material for the stars
+            const material = new THREE.PointsMaterial({
+                size: 3,
+                sizeAttenuation: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            galaxy = new THREE.Points(particles, material);
+            scene.add(galaxy);
+
+            // --- Event Listeners ---
+            document.addEventListener('mousemove', onDocumentMouseMove, false);
+            document.addEventListener('touchstart', onDocumentTouchStart, false);
+            document.addEventListener('touchmove', onDocumentTouchMove, false);
+            window.addEventListener('resize', onWindowResize, false);
+        }
+        
+        /**
+         * Handles window resize events.
+         */
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * Handles mouse move events to control camera rotation.
+         */
+        function onDocumentMouseMove(event) {
+            mouseX = event.clientX - windowHalfX;
+            mouseY = event.clientY - windowHalfY;
+        }
+
+        /**
+         * Handles touch start events.
+         */
+        function onDocumentTouchStart(event) {
+            if (event.touches.length === 1) {
+                event.preventDefault();
+                mouseX = event.touches[0].pageX - windowHalfX;
+                mouseY = event.touches[0].pageY - windowHalfY;
+            }
+        }
+
+        /**
+         * Handles touch move events.
+         */
+        function onDocumentTouchMove(event) {
+            if (event.touches.length === 1) {
+                event.preventDefault();
+                mouseX = event.touches[0].pageX - windowHalfX;
+                mouseY = event.touches[0].pageY - windowHalfY;
+            }
+        }
+
+        /**
+         * The main animation loop.
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+            render();
+        }
+
+        /**
+         * Renders the scene.
+         */
+        function render() {
+            const time = Date.now() * 0.0001;
+
+            // Smoothly interpolate camera rotation towards the target
+            targetRotationX = mouseY * 0.0005;
+            targetRotationY = mouseX * 0.0005;
+
+            camera.rotation.x += 0.05 * (targetRotationX - camera.rotation.x);
+            camera.rotation.y += 0.05 * (targetRotationY - camera.rotation.y);
+            
+            // Rotate the galaxy
+            if (galaxy) {
+                galaxy.rotation.y = time * 0.5;
+            }
+
+            renderer.render(scene, camera);
+        }
+        
+        // --- Start the application ---
+        init();
+        animate();
+
+    </script>
+</body>
+</html>

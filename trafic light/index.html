@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Traffic Light Animation</title>
+  <style>
+    :root {
+      --bg-1: #0b1220;
+      --bg-2: #151a2f;
+      --case: #1e243a;
+      --rim: #0d1222;
+      --red: #ff3b30;
+      --yellow: #ffd60a;
+      --green: #34c759;
+      --text: #e6ebff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; color: var(--text); }
+    body { background: radial-gradient(900px 600px at 50% 15%, #1d2444 0%, var(--bg-2) 45%, var(--bg-1) 100%); }
+
+    .wrap { height: 100%; display: grid; place-items: center; padding: 24px; }
+
+    .card { width: min(560px, 94vw); border-radius: 24px; padding: 28px; background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.06); }
+
+    .title { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; margin-bottom:6px; }
+    .title .dot { width:10px; height:10px; border-radius:50%; background: var(--yellow); box-shadow: 0 0 14px var(--yellow); }
+    .sub { opacity:.8; margin-bottom:18px; font-size:.95rem; }
+
+    /* Stage */
+    .stage { position: relative; display:grid; place-items:center; padding:12px 0 0; }
+
+    /* Pole */
+    .pole { width: 20px; height: 200px; background: linear-gradient(90deg, #0e1222, #22283f); border-radius: 10px; margin-top: 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 18px 38px rgba(0,0,0,0.45); }
+
+    /* Housing */
+    .housing { position: relative; width: 130px; padding: 18px 18px; border-radius: 22px; background: linear-gradient(180deg, #202845, #141a2f); box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 0 0 2px #0e1429; border: 1px solid rgba(255,255,255,0.06); }
+    .shade { position:absolute; inset: 8px; border-radius: 16px; box-shadow: inset 0 20px 40px rgba(255,255,255,0.06), inset 0 -10px 30px rgba(0,0,0,0.5); pointer-events:none; }
+
+    .light { width: 94px; height: 94px; margin: 12px auto; border-radius: 50%; background: #0b0f1e; position: relative; box-shadow: inset 0 0 0 8px #0a0f20, inset 0 18px 40px rgba(255,255,255,0.05); transition: filter .2s ease, opacity .2s ease; }
+    .light::after { content:""; position:absolute; inset:6px; border-radius:50%; background: radial-gradient(60% 60% at 45% 40%, rgba(255,255,255,0.55), rgba(255,255,255,0.05) 60%, rgba(255,255,255,0) 70%); opacity: .35; mix-blend-mode: screen; }
+
+    .light.red.on { background: radial-gradient(60% 60% at 50% 50%, #ff7b70, var(--red)); box-shadow: inset 0 0 0 6px #27080a, 0 0 24px 6px rgba(255,59,48,0.6), 0 0 90px 22px rgba(255,59,48,0.25), inset 0 20px 40px rgba(255,255,255,0.06); }
+    .light.yellow.on { background: radial-gradient(60% 60% at 50% 50%, #ffe07a, var(--yellow)); box-shadow: inset 0 0 0 6px #2b2302, 0 0 24px 6px rgba(255,214,10,0.6), 0 0 90px 22px rgba(255,214,10,0.25), inset 0 20px 40px rgba(255,255,255,0.06); }
+    .light.green.on { background: radial-gradient(60% 60% at 50% 50%, #95f3b1, var(--green)); box-shadow: inset 0 0 0 6px #072611, 0 0 24px 6px rgba(52,199,89,0.6), 0 0 90px 22px rgba(52,199,89,0.25), inset 0 20px 40px rgba(255,255,255,0.06); }
+
+    .light.red, .light.yellow, .light.green { opacity: .18; filter: saturate(.4); }
+    .light.on { opacity: 1; filter: saturate(1); animation: glow 2s ease-in-out infinite; }
+
+    @keyframes glow { 0%,100%{ filter: saturate(1) brightness(1); } 50%{ filter: saturate(1.2) brightness(1.1); } }
+
+    /* Controls */
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center; margin-top:16px; }
+    button, select, input[type="range"] { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid rgba(255,255,255,0.18); padding: 10px 14px; border-radius: 14px; font-weight: 600; letter-spacing: 0.2px; outline: none; transition: transform .15s ease, box-shadow .2s ease, background .2s; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.06); cursor: pointer; }
+    button:hover, select:hover, input[type="range"]:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .range { width: 240px; display:flex; align-items:center; gap:10px; }
+    .range label { font-size:.9rem; opacity:.85; }
+    .range input { width: 150px; }
+
+    .hint { margin-top: 14px; opacity:.7; font-size:.9rem; text-align:center; }
+
+    @media (max-width: 480px) {
+      .housing { width: 120px; }
+      .light { width: 88px; height: 88px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title"><span class="dot"></span> Traffic Light Animation</div>
+      <div class="sub">A realistic, animated traffic signal that cycles <strong>Red → Green → Yellow</strong> with smooth glow. Includes controls for speed, pause/play, and manual step.</div>
+
+      <div class="stage" aria-live="polite">
+        <div class="housing" role="group" aria-label="Traffic signal">
+          <div class="light red" aria-label="Red"></div>
+          <div class="light yellow" aria-label="Yellow"></div>
+          <div class="light green" aria-label="Green"></div>
+          <div class="shade" aria-hidden="true"></div>
+        </div>
+        <div class="pole"></div>
+      </div>
+
+      <div class="controls">
+        <button id="toggle">Pause</button>
+        <button id="step" title="Manual: go to next state">Next ▶</button>
+        <div class="range">
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0.5" max="2.0" value="1.0" step="0.05">
+        </div>
+        <select id="mode">
+          <option value="auto" selected>Auto</option>
+          <option value="manual">Manual</option>
+        </select>
+      </div>
+
+      <div class="hint">Shortcuts: <kbd>Space</kbd> pause/play · <kbd>N</kbd> next · <kbd>M</kbd> toggle auto/manual</div>
+    </div>
+  </div>
+
+  <script>
+    const lights = {
+      red: document.querySelector('.light.red'),
+      yellow: document.querySelector('.light.yellow'),
+      green: document.querySelector('.light.green'),
+    };
+
+    const toggleBtn = document.getElementById('toggle');
+    const stepBtn = document.getElementById('step');
+    const speedInput = document.getElementById('speed');
+    const modeSelect = document.getElementById('mode');
+
+    const order = ['red', 'green', 'yellow'];
+    const baseDur = { red: 4000, green: 4000, yellow: 1200 };
+
+    let idx = 0; // current index in order
+    let timer = null;
+    let running = true;
+    let mode = 'auto';
+
+    function setLight(color) {
+      for (const key of Object.keys(lights)) {
+        lights[key].classList.toggle('on', key === color);
+        lights[key].setAttribute('aria-pressed', key === color ? 'true' : 'false');
+      }
+      document.title = `Traffic Light – ${color.toUpperCase()}`;
+    }
+
+    function nextIndex(i) { return (i + 1) % order.length; }
+
+    function scheduleNext() {
+      if (!running || mode !== 'auto') return;
+      const color = order[idx];
+      const factor = Number(speedInput.value) || 1;
+      const dur = baseDur[color] / factor;
+      clearTimeout(timer);
+      timer = setTimeout(() => { idx = nextIndex(idx); cycle(); }, dur);
+    }
+
+    function cycle() {
+      const color = order[idx];
+      setLight(color);
+      scheduleNext();
+    }
+
+    // Controls
+    toggleBtn.addEventListener('click', () => {
+      running = !running;
+      toggleBtn.textContent = running ? 'Pause' : 'Play';
+      if (running) { scheduleNext(); }
+      else { clearTimeout(timer); }
+    });
+
+    stepBtn.addEventListener('click', () => { idx = nextIndex(idx); cycle(); });
+
+    speedInput.addEventListener('input', () => {
+      if (running && mode === 'auto') scheduleNext();
+    });
+
+    modeSelect.addEventListener('change', () => {
+      mode = modeSelect.value;
+      if (mode === 'manual') { clearTimeout(timer); toggleBtn.disabled = true; }
+      else { toggleBtn.disabled = false; if (running) scheduleNext(); }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); toggleBtn.click(); }
+      if (e.key.toLowerCase() === 'n') stepBtn.click();
+      if (e.key.toLowerCase() === 'm') modeSelect.value = (modeSelect.value === 'auto' ? 'manual' : 'auto'); modeSelect.dispatchEvent(new Event('change'));
+    });
+
+    // Init
+    cycle();
+  </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>3D Colorful Bar Animation</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+<script>
+  // --- Setup scene, camera, renderer ---
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  camera.position.set(10, 12, 25);
+  camera.lookAt(0, 5, 0);
+
+  // Light
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(10,20,10);
+  scene.add(light);
+  scene.add(new THREE.AmbientLight(0x404040));
+
+  // --- Data values for bars ---
+  const values = [5, 8, 3, 10, 6, 12, 4];
+  const colors = [0xff4444, 0x44ff44, 0x4444ff, 0xffff44, 0xff44ff, 0x44ffff, 0xff8800];
+  const bars = [];
+  const barWidth = 1;
+  const gap = 2;
+
+  // Create bars
+  values.forEach((val, i) => {
+    const geometry = new THREE.BoxGeometry(barWidth, 1, barWidth);
+    const material = new THREE.MeshStandardMaterial({ color: colors[i % colors.length] });
+    const mesh = new THREE.Mesh(geometry, material);
+
+    mesh.scale.y = val; 
+    mesh.position.x = i * gap;
+    mesh.position.y = mesh.scale.y/2; 
+    mesh.userData.base = val; // store base height
+    mesh.userData.phase = i;  // offset for wave motion
+    scene.add(mesh);
+    bars.push(mesh);
+  });
+
+  // --- Animate (up and down motion) ---
+  function animate(time) {
+    requestAnimationFrame(animate);
+    const t = time * 0.002; // time factor
+
+    bars.forEach((bar, i) => {
+      const base = bar.userData.base;
+      const phase = bar.userData.phase;
+      const dynamicHeight = base + Math.sin(t + phase) * 2; // up-down motion
+      bar.scale.y = Math.max(0.5, dynamicHeight);
+      bar.position.y = bar.scale.y / 2;
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // Handle resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>

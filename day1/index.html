@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D Glass Card</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at top, #1a1a40, #05010d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .container {
+      perspective: 1200px;
+    }
+
+    .card {
+      width: 320px;
+      height: 420px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.2s ease;
+      transform-style: preserve-3d;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #00f5ff, #ff00ea);
+      opacity: 0.4;
+      filter: blur(20px);
+      z-index: -1;
+    }
+
+    .circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00f5ff, #ff00ea);
+      margin-bottom: 20px;
+      transform: translateZ(60px);
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      transform: translateZ(50px);
+    }
+
+    p {
+      font-size: 14px;
+      opacity: 0.8;
+      padding: 0 20px;
+      text-align: center;
+      transform: translateZ(40px);
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 10px 25px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: linear-gradient(135deg, #00f5ff, #ff00ea);
+      color: #000;
+      font-weight: 600;
+      transform: translateZ(60px);
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateZ(80px) scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card" id="card">
+      <div class="circle"></div>
+      <h2>AI Powered UI</h2>
+      <p>
+        Modern 3D glassmorphism card built with pure HTML, CSS and JavaScript.
+      </p>
+      <button>Explore</button>
+    </div>
+  </div>
+
+  <script>
+    const card = document.getElementById("card");
+
+    document.addEventListener("mousemove", (e) => {
+      const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+      const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+      card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+    });
+
+    document.addEventListener("mouseleave", () => {
+      card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+  </script>
+
+</body>
+</html>

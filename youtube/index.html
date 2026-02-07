@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Shorts Clone</title>
+<style>
+*{
+  margin: 0; padding: 0; box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body{
+  background: #000;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.container{
+  width: 360px;
+  height: 640px;
+  background: #111;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 0 20px rgba(255,255,255,0.1);
+}
+
+video{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+#prevBtn{ left: 10px; }
+#nextBtn{ right: 10px; }
+
+.info{
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  color: #fff;
+  font-size: 18px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <video id="shortVideo" autoplay loop muted></video>
+
+  <button class="btn" id="prevBtn">&#10094;</button>
+  <button class="btn" id="nextBtn">&#10095;</button>
+
+  <div class="info" id="title">Short 1</div>
+</div>
+
+<script>
+const videos = [
+  {src: "https://cdn.coverr.co/videos/coverr-man-walking-on-the-street-1567/1080p.mp4", title: "City Walk"},
+  {src: "https://cdn.coverr.co/videos/coverr-scenic-beach-view-4530/1080p.mp4", title: "Beach Vibes"},
+  {src: "https://cdn.coverr.co/videos/coverr-young-man-coding-9833/1080p.mp4", title: "Coding Life"},
+];
+
+let index = 0;
+const video = document.getElementById("shortVideo");
+const title = document.getElementById("title");
+
+function loadVideo(i){
+  video.src = videos[i].src;
+  title.innerText = videos[i].title;
+}
+
+document.getElementById("nextBtn").onclick = () => {
+  index = (index + 1) % videos.length;
+  loadVideo(index);
+}
+
+document.getElementById("prevBtn").onclick = () => {
+  index = (index - 1 + videos.length) % videos.length;
+  loadVideo(index);
+}
+
+// Initial load
+loadVideo(index);
+</script>
+
+</body>
+</html>

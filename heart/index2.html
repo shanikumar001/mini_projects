@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heart Shape Animation</title>
+  <style>
+    :root {
+      --heart: #ff3366;
+      --heart-2: #ff7aa2;
+      --glow: #ff3b7a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* Heart shape */
+    .heart {
+      --size: 160px;
+      position: relative;
+      width: var(--size);
+      height: var(--size);
+      transform: rotate(-45deg);
+      background: radial-gradient(60% 60% at 60% 60%, var(--heart-2), var(--heart));
+      filter: drop-shadow(0 12px 24px rgba(255, 59, 122, 0.35));
+      animation: beat 1.2s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: inherit;
+    }
+    .heart::before { top: calc(var(--size) * -0.5); left: 0; }
+    .heart::after { left: calc(var(--size) * 0.5); top: 0; }
+
+    /* Shine effect */
+    .shine {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+    .shine::after {
+      content: "";
+      position: absolute;
+      top: -160%; left: -160%;
+      width: 420%; height: 420%;
+      transform: rotate(25deg);
+      background: radial-gradient(30% 40% at 40% 40%, rgba(255,255,255,0.65), rgba(255,255,255,0) 55%);
+      animation: sweep 2.8s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+
+    /* Mini floating hearts */
+    .mini-heart {
+      position: fixed;
+      width: 16px; height: 16px;
+      transform: rotate(-45deg);
+      background: var(--heart);
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.7));
+      opacity: 0.9;
+    }
+    .mini-heart::before,
+    .mini-heart::after {
+      content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--heart);
+    }
+    .mini-heart::before { top: -8px; left: 0; }
+    .mini-heart::after { left: 8px; top: 0; }
+
+    /* Animations */
+    @keyframes beat {
+      0%, 20% { transform: rotate(-45deg) scale(1); }
+      30% { transform: rotate(-45deg) scale(1.08); }
+      45% { transform: rotate(-45deg) scale(1.0); }
+      55% { transform: rotate(-45deg) scale(1.05); }
+      70%, 100% { transform: rotate(-45deg) scale(1); }
+    }
+
+    @keyframes sweep {
+      0% { transform: rotate(25deg) translate(0, 0); opacity: 0.8; }
+      60% { transform: rotate(25deg) translate(35%, 35%); opacity: 0.4; }
+      100% { transform: rotate(25deg) translate(60%, 60%); opacity: 0; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.8; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="heart" id="heart">
+    <span class="shine"></span>
+  </div>
+
+  <script>
+    const heart = document.getElementById('heart');
+    const TAU = Math.PI * 2;
+
+    function spawnMiniHeart(x, y) {
+      const el = document.createElement('div');
+      el.className = 'mini-heart';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+
+      const angle = Math.random() * TAU;
+      const speed = 1 + Math.random() * 2;
+      const lifetime = 1200 + Math.random() * 1000;
+      const scale = 0.6 + Math.random() * 1.2;
+      el.style.transform = `translate(-50%, -50%) rotate(-45deg) scale(${scale})`;
+
+      document.body.appendChild(el);
+
+      const start = performance.now();
+      const driftX = Math.cos(angle) * speed;
+      const driftY = Math.sin(angle) * speed * -0.5; // float upwards
+
+      function frame(t) {
+        const dt = t - start;
+        const p = dt / lifetime;
+        if (p >= 1) {
+          el.remove();
+          return;
+        }
+        const nx = x + driftX * dt * 0.06;
+        const ny = y + (-0.06 * dt) + driftY * dt * 0.04;
+        el.style.left = nx + 'px';
+        el.style.top = ny + 'px';
+        el.style.opacity = String(1 - p);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    heart.addEventListener('click', () => {
+      const rect = heart.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      for (let i = 0; i < 20; i++) {
+        spawnMiniHeart(cx + (Math.random() - 0.5) * rect.width * 0.5,
+                       cy + (Math.random() - 0.5) * rect.height * 0.5);
+      }
+    });
+  </script>
+</body>
+</html>

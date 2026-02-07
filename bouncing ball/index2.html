@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bouncing Balls Glow Animation</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      /* background: linear-gradient(270deg, #ff6f61, #6b5b95, #88b04b, #f7cac9, #92a8d1); */
+      background-color: black;
+      background-size: 1000% 1000%;
+      animation: gradientShift 15s ease infinite;
+      
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Ball {
+      constructor(x, y, dx, dy, radius, color) {
+        this.x = x;
+        this.y = y;
+        this.dx = dx;
+        this.dy = dy;
+        this.radius = radius;
+        this.color = color;
+        this.scale = 1;
+        this.grow = true;
+      }
+
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius * this.scale, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 30;
+        ctx.fill();
+        ctx.closePath();
+      }
+
+      update() {
+        if (this.x + this.radius > canvas.width || this.x - this.radius < 0) {
+          this.dx = -this.dx;
+        }
+        if (this.y + this.radius > canvas.height || this.y - this.radius < 0) {
+          this.dy = -this.dy;
+        }
+
+        this.x += this.dx;
+        this.y += this.dy;
+
+        // Pulse effect
+        if (this.grow) {
+          this.scale += 0.01;
+          if (this.scale >= 1.2) this.grow = false;
+        } else {
+          this.scale -= 0.01;
+          if (this.scale <= 0.8) this.grow = true;
+        }
+
+        this.draw();
+      }
+    }
+
+    const colors = ["#ff0080", "#00f2ff", "#00ff88", "#ffcc00", "#ff5733"];
+    const balls = [];
+
+    for (let i = 0; i < 20; i++) {
+      let radius = Math.random() * 20 + 15;
+      let x = Math.random() * (canvas.width - radius * 2) + radius;
+      let y = Math.random() * (canvas.height - radius * 2) + radius;
+      let dx = (Math.random() - 0.5) * 4;
+      let dy = (Math.random() - 0.5) * 4;
+      let color = colors[Math.floor(Math.random() * colors.length)];
+      balls.push(new Ball(x, y, dx, dy, radius, color));
+    }
+
+    function animate() {
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; // trail effect
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      balls.forEach(ball => ball.update());
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>

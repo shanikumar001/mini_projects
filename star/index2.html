@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfect Rotating Star</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .star {
+      font-size: 150px;
+      color: transparent;
+      background: linear-gradient(45deg, #ff0, #ff00ff, #00ffff, #ff6600, #00ff00);
+      -webkit-background-clip: text;
+      background-clip: text;
+      filter: drop-shadow(0 0 15px #ff0) drop-shadow(0 0 25px #f0f);
+      animation: spin 6s linear infinite, glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 10px #ff0) drop-shadow(0 0 25px #f0f); }
+      to { filter: drop-shadow(0 0 20px #0ff) drop-shadow(0 0 40px #ff0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="star">★</div>
+</body>
+</html>

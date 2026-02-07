@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animated Unit Circle – Sine & Cosine</title>
+<style>
+  :root { --bg:#0b0f14; --fg:#eaf2ff; --muted:#8aa3c7; --accent:#62d2ff; --sine:#ff6b6b; --cosine:#7dff9e; --grid:#1b2330; }
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial}
+  body{
+    margin:0; min-height:100vh; display:grid; place-items:center;
+    background: black;
+    color:var(--fg);
+  }
+  .wrap{width:min(92vw,900px); display:grid; gap:16px}
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+  h1{font-size:clamp(18px,2.2vw,24px); margin:0; letter-spacing:.4px}
+  .controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .btn{
+    border:none; background:linear-gradient(180deg,#1e2a3d,#152133);
+    color:var(--fg); padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:600;
+    box-shadow:0 6px 16px rgba(0,0,0,.35), inset 0 0 0 1px #2a3b58;
+  }
+  .btn:active{transform:translateY(1px)}
+  .slider{appearance:none; width:200px; height:6px; border-radius:999px; background:#1e2a3d; outline:none}
+  .slider::-webkit-slider-thumb{
+    appearance:none; width:18px; height:18px; border-radius:50%; background:var(--accent);
+    box-shadow:0 0 0 4px rgba(98,210,255,.2)
+  }
+  .panel{display:grid; grid-template-columns:1.2fr .8fr; gap:16px}
+  .card{
+    background:linear-gradient(180deg,#0f1724 0%, #0c1320 100%);
+    border-radius:16px; padding:12px; box-shadow: inset 0 0 0 1px #1e2a3d, 0 8px 24px rgba(0,0,0,.35);
+  }
+  svg{width:100%; height:auto; display:block}
+  .readout{display:grid; gap:8px; align-content:start}
+  .kv{display:flex; justify-content:space-between; font-variant-numeric:tabular-nums}
+  .kv span:first-child{color:var(--muted)}
+  .badge{display:inline-block; padding:4px 8px; border-radius:10px; font-weight:600; font-size:12px}
+  .sin-badge{background:rgba(255,107,107,.12); color:var(--sine)}
+  .cos-badge{background:rgba(125,255,158,.12); color:var(--cosine)}
+  .theta-badge{background:rgba(98,210,255,.12); color:var(--accent)}
+  .legend{display:flex; gap:10px; flex-wrap:wrap}
+  .hint{color:var(--muted); font-size:12px}
+  @media (max-width: 800px){ .panel{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Animated Unit Circle · Sine & Cosine</h1>
+      <div class="controls">
+        <button id="toggle" class="btn">Pause</button>
+        <label class="hint">Speed
+          <input id="speed" class="slider" type="range" min="0.1" max="3" step="0.1" value="1" />
+        </label>
+      </div>
+    </header>
+
+    <div class="panel">
+      <div class="card">
+        <!-- Responsive SVG Unit Circle -->
+        <svg viewBox="0 0 500 500" aria-label="Animated Unit Circle">
+          <!-- Grid -->
+          <defs>
+            <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M 25 0 L 0 0 0 25" fill="none" stroke="var(--grid)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="500" height="500" fill="url(#grid)"/>
+
+          <!-- Axes -->
+          <line x1="0" y1="250" x2="500" y2="250" stroke="#27405e" stroke-width="2"/>
+          <line x1="250" y1="0" x2="250" y2="500" stroke="#27405e" stroke-width="2"/>
+
+          <!-- Circle (radius = 180) -->
+          <circle id="circle" cx="250" cy="250" r="180" fill="none" stroke="#35527a" stroke-width="2.5"/>
+
+          <!-- Angle arc -->
+          <path id="arc" d="" fill="none" stroke="var(--accent)" stroke-width="4"/>
+
+          <!-- Triangle (from center to projection) -->
+          <polygon id="triangle" points="" fill="rgba(98,210,255,.12)" stroke="var(--accent)" stroke-width="2"/>
+
+          <!-- Projection lines -->
+          <line id="proj-x" x1="250" y1="250" x2="250" y2="250" stroke="var(--cosine)" stroke-dasharray="6 6" stroke-width="2"/>
+          <line id="proj-y" x1="250" y1="250" x2="250" y2="250" stroke="var(--sine)" stroke-dasharray="6 6" stroke-width="2"/>
+
+          <!-- Rotating radius -->
+          <line id="radius" x1="250" y1="250" x2="430" y2="250" stroke="#eaf2ff" stroke-width="3.5"/>
+
+          <!-- Moving point -->
+          <circle id="point" cx="430" cy="250" r="6.5" fill="#eaf2ff" />
+
+          <!-- Labels -->
+          <g font-size="12" fill="var(--muted)">
+            <text x="435" y="245">+x</text>
+            <text x="55"  y="245">−x</text>
+            <text x="254" y="60">+y</text>
+            <text x="254" y="480">−y</text>
+          </g>
+
+          <!-- Live value labels -->
+          <g id="live-labels" font-size="14" font-weight="600">
+            <text id="label-theta" x="265" y="235" fill="var(--accent)">θ</text>
+            <text id="label-sin"   x="30"  y="30"  class="sin-badge" >
+              <tspan>sin θ:</tspan>
+            </text>
+            <text id="label-cos"   x="420" y="30"  class="cos-badge" text-anchor="end">
+              <tspan>cos θ:</tspan>
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="card readout">
+        <div class="legend">
+          <span class="badge theta-badge">θ (radians)</span>
+          <span class="badge sin-badge">Opposite = sin θ</span>
+          <span class="badge cos-badge">Adjacent = cos θ</span>
+        </div>
+
+        <div class="kv"><span>θ</span><span id="kv-theta">0.000</span></div>
+        <div class="kv"><span>sin(θ)</span><span id="kv-sin">0.000</span></div>
+        <div class="kv"><span>cos(θ)</span><span id="kv-cos">1.000</span></div>
+        <div class="kv"><span>sin²θ + cos²θ</span><span id="kv-id">1.000</span></div>
+
+        <p class="hint">Tip: Press <b>Space</b> to Play/Pause. Drag the speed slider to control rotation speed.</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const cx = 250, cy = 250, r = 180;
+  const radius    = document.getElementById('radius');
+  const point     = document.getElementById('point');
+  const projX     = document.getElementById('proj-x');
+  const projY     = document.getElementById('proj-y');
+  const triangle  = document.getElementById('triangle');
+  const arc       = document.getElementById('arc');
+  const lblTheta  = document.getElementById('label-theta');
+  const lblSin    = document.getElementById('label-sin');
+  const lblCos    = document.getElementById('label-cos');
+
+  const kvTheta = document.getElementById('kv-theta');
+  const kvSin   = document.getElementById('kv-sin');
+  const kvCos   = document.getElementById('kv-cos');
+  const kvId    = document.getElementById('kv-id');
+
+  const toggleBtn = document.getElementById('toggle');
+  const speedEl   = document.getElementById('speed');
+
+  let theta = 0;          // current angle in radians
+  let speed = 1;          // multiplier (1 = 1 rad/s approx.)
+  let playing = true;
+  let lastTime = null;
+
+  function setArc(t) {
+    // small arc from 0 to theta
+    const steps = 32;
+    const sign = Math.sign(t) || 1;
+    const tt = Math.abs(t) % (Math.PI * 2);
+    const n = Math.max(2, Math.round((tt / (Math.PI*2)) * steps));
+    const pts = [];
+    for (let i=0;i<=n;i++){
+      const a = (i/n) * tt * sign;
+      const x = cx + Math.cos(a) * (r * 0.28);
+      const y = cy - Math.sin(a) * (r * 0.28);
+      pts.push([x,y]);
+    }
+    if (pts.length){
+      const d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} ` +
+                pts.slice(1).map(p=>`L ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+      arc.setAttribute('d', d);
+    }
+  }
+
+  function update(dt) {
+    if (playing) theta += dt * speed; // radians per second-ish
+    const x = cx + Math.cos(theta) * r;
+    const y = cy - Math.sin(theta) * r;
+
+    // radius & point
+    radius.setAttribute('x2', x);
+    radius.setAttribute('y2', y);
+    point.setAttribute('cx', x);
+    point.setAttribute('cy', y);
+
+    // projections (dashed to axes)
+    projX.setAttribute('x1', x); projX.setAttribute('y1', y);
+    projX.setAttribute('x2', x); projX.setAttribute('y2', cy);
+
+    projY.setAttribute('x1', x); projY.setAttribute('y1', y);
+    projY.setAttribute('x2', cx); projY.setAttribute('y2', y);
+
+    // triangle (center -> projection on x-axis -> point)
+    const tri = `${cx},${cy} ${x},${cy} ${x},${y}`;
+    triangle.setAttribute('points', tri);
+
+    // live labels
+    const s = Math.sin(theta), c = Math.cos(theta);
+    kvTheta.textContent = theta.toFixed(3);
+    kvSin.textContent   = s.toFixed(3);
+    kvCos.textContent   = c.toFixed(3);
+    kvId.textContent    = (s*s + c*c).toFixed(3);
+
+    lblSin.textContent  = `sin θ: ${s.toFixed(3)}`;
+    lblCos.textContent  = `cos θ: ${c.toFixed(3)}`;
+    lblTheta.setAttribute('x', cx + Math.cos(theta/2) * (r*0.35));
+    lblTheta.setAttribute('y', cy - Math.sin(theta/2) * (r*0.35));
+    setArc(theta);
+  }
+
+  function loop(t) {
+    if (lastTime == null) lastTime = t;
+    const dt = (t - lastTime) / 1000; // seconds
+    lastTime = t;
+    update(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Controls
+  toggleBtn.addEventListener('click', () => {
+    playing = !playing;
+    toggleBtn.textContent = playing ? 'Pause' : 'Play';
+  });
+
+  speedEl.addEventListener('input', e => {
+    speed = parseFloat(e.target.value);
+  });
+
+  // Space toggles play/pause
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleBtn.click();
+    }
+  });
+})();
+</script>
+</body>
+</html>

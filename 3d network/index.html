@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3D Solar System - Three.js</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: black; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154/build/three.min.js"></script>
+  <script>
+    // Scene + Camera
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 20, 80);
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Lights
+    const ambient = new THREE.AmbientLight(0xffffff, 0.2);
+    scene.add(ambient);
+
+    const sunLight = new THREE.PointLight(0xffffff, 2, 200);
+    scene.add(sunLight);
+
+    // Sun
+    const sunGeo = new THREE.SphereGeometry(4, 32, 32);
+    const sunMat = new THREE.MeshBasicMaterial({ color: 0xFDB813 });
+    const sun = new THREE.Mesh(sunGeo, sunMat);
+    scene.add(sun);
+
+    // Function to create a planet with orbit group
+    function createPlanet(size, color, distance) {
+      const geo = new THREE.SphereGeometry(size, 32, 32);
+      const mat = new THREE.MeshStandardMaterial({ color });
+      const mesh = new THREE.Mesh(geo, mat);
+
+      const orbit = new THREE.Object3D();
+      orbit.add(mesh);
+      mesh.position.x = distance;
+      scene.add(orbit);
+
+      return { mesh, orbit };
+    }
+
+    // Planets
+    const planets = [
+      createPlanet(0.8, 0xaaaaaa, 7),   // Mercury
+      createPlanet(1,   0xffcc88, 10),  // Venus
+      createPlanet(1.2, 0x3399ff, 13),  // Earth
+      createPlanet(0.9, 0xff3300, 16),  // Mars
+      createPlanet(2.5, 0xff9966, 22),  // Jupiter
+      createPlanet(2,   0xffff99, 28),  // Saturn
+      createPlanet(1.5, 0x66ccff, 34),  // Uranus
+      createPlanet(1.4, 0x3366ff, 40),  // Neptune
+    ];
+
+    // Orbit lines
+    planets.forEach(p => {
+      const curve = new THREE.EllipseCurve(0, 0, p.mesh.position.x, p.mesh.position.x);
+      const points = curve.getPoints(64).map(pt => new THREE.Vector3(pt.x, 0, pt.y));
+      const orbitGeo = new THREE.BufferGeometry().setFromPoints(points);
+      const orbitMat = new THREE.LineBasicMaterial({ color: 0x444444 });
+      const orbitLine = new THREE.LineLoop(orbitGeo, orbitMat);
+      scene.add(orbitLine);
+    });
+
+    // Animation
+    function animate() {
+      requestAnimationFrame(animate);
+
+      sun.rotation.y += 0.002;
+
+      planets.forEach((p, i) => {
+        p.orbit.rotation.y += 0.002 + i * 0.0005; // different speeds
+        p.mesh.rotation.y += 0.02; // self rotation
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

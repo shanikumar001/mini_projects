@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Heart Shape Animation</title>
+  <style>
+    :root {
+      --bg-1: #0f1020;
+      --bg-2: #1a1b3a;
+      --heart: #ff3366;
+      --heart-2: #ff7aa2;
+      --glow: #ff3b7a;
+      --text: #e9e9f1;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1000px 600px at 50% 10%, #23244d 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+      overflow: hidden;
+    }
+
+    /* Layout */
+    .wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    /* Center card */
+    .card {
+      position: relative;
+      width: min(560px, 92vw);
+      border-radius: 24px;
+      padding: 28px 28px 36px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .title .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--heart);
+      box-shadow: 0 0 12px var(--heart), 0 0 28px var(--glow);
+    }
+
+    .sub {
+      opacity: 0.8;
+      margin-bottom: 20px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    /* Heart shape using 1 div + 2 pseudo circles */
+    .stage {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    .heart {
+      --size: 140px;
+      position: relative;
+      width: var(--size);
+      height: var(--size);
+      transform: rotate(-45deg);
+      background: radial-gradient(60% 60% at 60% 60%, var(--heart-2), var(--heart));
+      filter: drop-shadow(0 12px 24px rgba(255, 59, 122, 0.35));
+      animation: beat 1.2s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: inherit;
+    }
+    .heart::before { top: calc(var(--size) * -0.5); left: 0; }
+    .heart::after { left: calc(var(--size) * 0.5); top: 0; }
+
+    /* Shine */
+    .heart .shine {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 20px;
+    }
+    .heart .shine::after {
+      content: "";
+      position: absolute;
+      top: -160%; left: -160%;
+      width: 420%; height: 420%;
+      transform: rotate(25deg);
+      background: radial-gradient(30% 40% at 40% 40%, rgba(255,255,255,0.65), rgba(255,255,255,0.0) 55%);
+      animation: sweep 2.8s ease-in-out infinite;
+      mix-blend-mode: screen;
+    }
+
+    /* Glow ring */
+    .ring {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      box-shadow: 0 0 70px 10px rgba(255,59,122,0.35) inset, 0 0 120px 10px rgba(255,59,122,0.18);
+      animation: breathe 3.5s ease-in-out infinite;
+      pointer-events: none;
+      filter: blur(0.4px);
+    }
+
+    /* Floating mini hearts (from JS) */
+    .mini-heart {
+      position: fixed;
+      width: 16px; height: 16px;
+      transform: rotate(-45deg);
+      background: var(--heart);
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(255, 59, 122, 0.7));
+      opacity: 0.9;
+    }
+    .mini-heart::before,
+    .mini-heart::after {
+      content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--heart);
+    }
+    .mini-heart::before { top: -8px; left: 0; }
+    .mini-heart::after { left: 8px; top: 0; }
+
+    /* Controls */
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button, select, input[type="range"] {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      outline: none;
+      transition: transform .15s ease, box-shadow .2s ease, background .2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.06);
+      cursor: pointer;
+    }
+    button:hover, select:hover, input[type="range"]:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .range {
+      width: 220px; display: flex; align-items: center; gap: 10px; opacity: 0.9;
+    }
+    .range label { font-size: 0.9rem; opacity: 0.85; }
+    .range input { width: 140px; }
+
+    /* Keyframes */
+    @keyframes beat {
+      0%, 20% { transform: rotate(-45deg) scale(1); filter: drop-shadow(0 12px 24px rgba(255, 59, 122, 0.35)); }
+      30% { transform: rotate(-45deg) scale(1.08); filter: drop-shadow(0 18px 32px rgba(255, 59, 122, 0.45)); }
+      45% { transform: rotate(-45deg) scale(1.0); }
+      55% { transform: rotate(-45deg) scale(1.05); }
+      70%, 100% { transform: rotate(-45deg) scale(1); }
+    }
+
+    @keyframes sweep {
+      0% { transform: rotate(25deg) translate(0, 0); opacity: 0.8; }
+      60% { transform: rotate(25deg) translate(35%, 35%); opacity: 0.4; }
+      100% { transform: rotate(25deg) translate(60%, 60%); opacity: 0; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.8; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* Footer */
+    .hint {
+      margin-top: 14px;
+      opacity: 0.7;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    /* Responsive tweak */
+    @media (max-width: 480px) {
+      .stage { width: 220px; height: 220px; }
+      .heart { --size: 120px; }
+      .ring { width: 180px; height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title"><span class="dot"></span> Heart Shape Animation</div>
+      <div class="sub">Pure CSS heart with a smooth heartbeat, glossy highlight, and floating mini-hearts created in JavaScript. Click the heart to burst more hearts ✨</div>
+
+      <div class="stage">
+        <div class="ring" aria-hidden="true"></div>
+        <div class="heart" id="heart" role="img" aria-label="Beating heart">
+          <span class="shine" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="range">
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0.6" max="2.2" value="1.2" step="0.05" />
+        </div>
+        <select id="palette">
+          <option value="classic" selected>Classic Pink</option>
+          <option value="crimson">Crimson</option>
+          <option value="violet">Violet</option>
+          <option value="aqua">Aqua</option>
+          <option value="gold">Gold</option>
+        </select>
+        <button id="burst">Burst ❤</button>
+        <button id="pause">Pause / Play</button>
+      </div>
+
+      <div class="hint">Tip: Click or hold on the heart to spawn mini-hearts. Drag your mouse to paint the air with love.</div>
+    </div>
+  </div>
+
+  <script>
+    const heart = document.getElementById('heart');
+    const speed = document.getElementById('speed');
+    const palette = document.getElementById('palette');
+    const burstBtn = document.getElementById('burst');
+    const pauseBtn = document.getElementById('pause');
+
+    // Adjust speed by changing the animation-duration
+    function updateSpeed() {
+      const v = Number(speed.value).toFixed(2);
+      heart.style.animationDuration = v + 's';
+    }
+    speed.addEventListener('input', updateSpeed);
+    updateSpeed();
+
+    // Color palettes
+    const palettes = {
+      classic: ['#ff3366', '#ff7aa2', '#ff3b7a'],
+      crimson: ['#e50914', '#ff4d5a', '#ff2d55'],
+      violet: ['#7c3aed', '#a78bfa', '#c084fc'],
+      aqua: ['#06b6d4', '#67e8f9', '#22d3ee'],
+      gold: ['#f59e0b', '#fde68a', '#fbbf24']
+    };
+
+    function setPalette(name) {
+      const [base, accent, glow] = palettes[name] || palettes.classic;
+      document.documentElement.style.setProperty('--heart', base);
+      document.documentElement.style.setProperty('--heart-2', accent);
+      document.documentElement.style.setProperty('--glow', glow);
+    }
+    palette.addEventListener('change', (e) => setPalette(e.target.value));
+    setPalette('classic');
+
+    // Pause / play
+    let paused = false;
+    function togglePause() {
+      paused = !paused;
+      heart.style.animationPlayState = paused ? 'paused' : 'running';
+      document.querySelector('.ring').style.animationPlayState = paused ? 'paused' : 'running';
+    }
+    pauseBtn.addEventListener('click', togglePause);
+
+    // Spawn floating mini hearts
+    const TAU = Math.PI * 2;
+    function spawnMiniHeart(x, y) {
+      const el = document.createElement('div');
+      el.className = 'mini-heart';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+
+      const angle = Math.random() * TAU;
+      const speed = 1 + Math.random() * 2.2;
+      const lifetime = 1200 + Math.random() * 1000;
+      const scale = 0.7 + Math.random() * 1.2;
+      el.style.transform = `translate(-50%, -50%) rotate(-45deg) scale(${scale})`;
+
+      document.body.appendChild(el);
+
+      const start = performance.now();
+      const driftX = Math.cos(angle) * speed;
+      const driftY = Math.sin(angle) * speed * -0.5; // float upwards
+
+      function frame(t) {
+        const dt = t - start;
+        const p = dt / lifetime;
+        if (p >= 1) {
+          el.remove();
+          return;
+        }
+        const nx = x + driftX * dt * 0.06;
+        const ny = y + (-0.06 * dt) + driftY * dt * 0.04;
+        el.style.left = nx + 'px';
+        el.style.top = ny + 'px';
+        el.style.opacity = String(1 - p);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function burst(amount = 20) {
+      const rect = heart.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      for (let i = 0; i < amount; i++) {
+        spawnMiniHeart(cx + (Math.random() - 0.5) * rect.width * 0.6,
+                       cy + (Math.random() - 0.5) * rect.height * 0.6);
+      }
+    }
+
+    // Events
+    heart.addEventListener('click', () => burst(18));
+    burstBtn.addEventListener('click', () => burst(28));
+
+    let drawing = false;
+    heart.addEventListener('pointerdown', (e) => { drawing = true; spawnMiniHeart(e.clientX, e.clientY); });
+    window.addEventListener('pointerup', () => drawing = false);
+    window.addEventListener('pointermove', (e) => {
+      if (drawing) spawnMiniHeart(e.clientX, e.clientY);
+    });
+
+    // Accessibility: space/enter triggers burst when heart focused
+    heart.tabIndex = 0;
+    heart.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        burst(18);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Blossoming Flowers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a237e, #283593, #303f9f);
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .night {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #1a237e, #0d1440);
+            z-index: -1;
+        }
+
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .flowers {
+            position: relative;
+            display: flex;
+            gap: 100px;
+        }
+
+        .flower {
+            position: relative;
+            width: 150px;
+            height: 150px;
+        }
+
+        .flower_leafs {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            animation: bloom 2s ease-out forwards;
+            transform: scale(0);
+            transform-origin: center;
+        }
+
+        .flower_leaf {
+            position: absolute;
+            width: 60px;
+            height: 100px;
+            background: linear-gradient(to bottom, #ff4081, #f50057);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            transform-origin: bottom center;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .flower_leaf--1 {
+            transform: rotate(0deg);
+            top: 0;
+            left: 45px;
+        }
+
+        .flower_leaf--2 {
+            transform: rotate(90deg);
+            top: 45px;
+            left: 100px;
+        }
+
+        .flower_leaf--3 {
+            transform: rotate(180deg);
+            top: 100px;
+            left: 45px;
+        }
+
+        .flower_leaf--4 {
+            transform: rotate(270deg);
+            top: 45px;
+            left: -10px;
+        }
+
+        .flower_white-circle {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #fff, #ffeb3b);
+            border-radius: 50%;
+            top: 55px;
+            left: 55px;
+            z-index: 2;
+            box-shadow: 0 0 15px #ffeb3b;
+        }
+
+        .flower_light {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8), transparent);
+            filter: blur(5px);
+            animation: glow 3s infinite alternate;
+        }
+
+        .flower_light--1 {
+            width: 20px;
+            height: 20px;
+            top: 20px;
+            left: 65px;
+            animation-delay: 0s;
+        }
+
+        .flower_light--2 {
+            width: 15px;
+            height: 15px;
+            top: 65px;
+            left: 120px;
+            animation-delay: 0.5s;
+        }
+
+        .flower_light--3 {
+            width: 18px;
+            height: 18px;
+            top: 110px;
+            left: 65px;
+            animation-delay: 1s;
+        }
+
+        .flower_light--4 {
+            width: 12px;
+            height: 12px;
+            top: 65px;
+            left: 10px;
+            animation-delay: 1.5s;
+        }
+
+        .flower_light--5 {
+            width: 14px;
+            height: 14px;
+            top: 40px;
+            left: 40px;
+            animation-delay: 0.2s;
+        }
+
+        .flower_light--6 {
+            width: 16px;
+            height: 16px;
+            top: 40px;
+            left: 90px;
+            animation-delay: 0.7s;
+        }
+
+        .flower_light--7 {
+            width: 13px;
+            height: 13px;
+            top: 90px;
+            left: 90px;
+            animation-delay: 1.2s;
+        }
+
+        .stem {
+            position: absolute;
+            width: 8px;
+            height: 200px;
+            background: linear-gradient(to bottom, #388e3c, #2e7d32);
+            top: 150px;
+            left: 71px;
+            border-radius: 0 0 4px 4px;
+            z-index: -1;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 40px;
+            height: 30px;
+            background: linear-gradient(to bottom, #4caf50, #388e3c);
+            border-radius: 50% 0 50% 0;
+            z-index: -1;
+        }
+
+        .leaf--1 {
+            top: 220px;
+            left: 40px;
+            transform: rotate(-30deg);
+        }
+
+        .leaf--2 {
+            top: 250px;
+            left: 90px;
+            transform: rotate(30deg) scaleX(-1);
+        }
+
+        @keyframes bloom {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes glow {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(1.2);
+            }
+        }
+
+        .title {
+            position: absolute;
+            top: 30px;
+            color: white;
+            text-align: center;
+            width: 100%;
+        }
+
+        .title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .title p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .credits {
+            position: absolute;
+            bottom: 20px;
+            color: white;
+            text-align: center;
+            width: 100%;
+            opacity: 0.7;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 60px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="night">
+            <div class="stars" id="stars"></div>
+        </div>
+        
+        <div class="title">
+            <h1>Animated Blossoming Flowers</h1>
+            <p>Created with HTML & CSS</p>
+        </div>
+        
+        <div class="flowers">
+            <div class="flower flower--1">
+                <div class="flower_leafs flower_leafs--1">
+                    <div class="flower_leaf flower_leaf--1"></div>
+                    <div class="flower_leaf flower_leaf--2"></div>
+                    <div class="flower_leaf flower_leaf--3"></div>
+                    <div class="flower_leaf flower_leaf--4"></div>
+                    <div class="flower_white-circle"></div>
+                    
+                    <div class="flower_light flower_light--1"></div>
+                    <div class="flower_light flower_light--2"></div>
+                    <div class="flower_light flower_light--3"></div>
+                    <div class="flower_light flower_light--4"></div>
+                    <div class="flower_light flower_light--5"></div>
+                    <div class="flower_light flower_light--6"></div>
+                    <div class="flower_light flower_light--7"></div>
+                </div>
+                <div class="stem"></div>
+                <div class="leaf leaf--1"></div>
+                <div class="leaf leaf--2"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="bloomBtn">Bloom Again</button>
+            <button id="addFlowerBtn">Add Flower</button>
+        </div>
+        
+        <div class="credits">
+            <p>Inspired by Coding Stella | Animated Blossoming Flowers</p>
+        </div>
+    </div>
+
+    <script>
+        // Create stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.width = `${Math.random() * 3}px`;
+            star.style.height = star.style.width;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.animationDelay = `${Math.random() * 5}s`;
+            starsContainer.appendChild(star);
+        }
+
+        // Bloom again functionality
+        document.getElementById('bloomBtn').addEventListener('click', function() {
+            const flowerLeafs = document.querySelector('.flower_leafs');
+            flowerLeafs.style.animation = 'none';
+            void flowerLeafs.offsetWidth; // Trigger reflow
+            flowerLeafs.style.animation = 'bloom 2s ease-out forwards';
+        });
+
+        // Add flower functionality
+        document.getElementById('addFlowerBtn').addEventListener('click', function() {
+            const flowersContainer = document.querySelector('.flowers');
+            const newFlower = document.querySelector('.flower').cloneNode(true);
+            
+            // Randomize position
+            const randomX = Math.random() * 200 - 100;
+            const randomY = Math.random() * 100 - 50;
+            newFlower.style.transform = `translate(${randomX}px, ${randomY}px)`;
+            
+            // Randomize color
+            const hue = Math.floor(Math.random() * 60) + 300; // Purple to pink range
+            const petals = newFlower.querySelectorAll('.flower_leaf');
+            petals.forEach(petal => {
+                petal.style.background = `linear-gradient(to bottom, hsl(${hue}, 100%, 65%), hsl(${hue}, 100%, 45%))`;
+            });
+            
+            // Reset animation
+            const flowerLeafs = newFlower.querySelector('.flower_leafs');
+            flowerLeafs.style.animation = 'none';
+            void flowerLeafs.offsetWidth; // Trigger reflow
+            flowerLeafs.style.animation = 'bloom 2s ease-out forwards';
+            
+            flowersContainer.appendChild(newFlower);
+        });
+    </script>
+</body>
+</html>
