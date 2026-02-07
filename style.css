@@ -1,0 +1,109 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+  transition: background 0.4s, color 0.4s, box-shadow 0.4s;
+}
+
+/* ---------- THEME VARIABLES ---------- */
+:root {
+  --bg: linear-gradient(135deg, #eef2f3, #d9e2ec);
+  --card-bg: rgba(255, 255, 255, 0.55);
+  --border: rgba(255, 255, 255, 0.4);
+  --text: #111;
+}
+
+body.dark {
+  --bg: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+  --card-bg: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.25);
+  --text: #fff;
+}
+
+/* ---------- BODY ---------- */
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  padding: 40px 20px;
+  color: var(--text);
+}
+
+/* ---------- HEADER ---------- */
+.header {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.title {
+  font-size: 2.2rem;
+}
+
+/* ---------- THEME BUTTON ---------- */
+.theme-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 45px;
+  height: 45px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- GRID ---------- */
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* ---------- CARD ---------- */
+.card {
+  text-decoration: none;
+  color: var(--text);
+  padding: 25px;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 500;
+
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: translateX(-100%);
+  transition: 0.6s;
+}
+
+.card:hover::before {
+  transform: translateX(100%);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 480px) {
+  .title {
+    font-size: 1.8rem;
+  }
+}
