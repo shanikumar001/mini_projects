@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dynamic Flower Garden 🌸</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        background: linear-gradient(135deg, #e0f7ff, #fdf2ff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+      }
+
+      h1 {
+        position: absolute;
+        top: 20px;
+        font-size: 2.4rem;
+        color: #444;
+        text-shadow: 0 2px 5px rgba(255, 255, 255, 0.8);
+      }
+
+      canvas {
+        background: #f8fbff;
+        border-radius: 20px;
+        border: 2px solid #8ecae6;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Dynamic Flower Garden 🌷✨</h1>
+    <canvas id="flowerCanvas" width="600" height="600"></canvas>
+
+    <script>
+      const canvas = document.getElementById("flowerCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+
+      const totalPetals = 12;
+      let petalsDrawn = 0;
+
+      let rotationAngle = 0;
+      const rotationSpeed = 0.25;
+
+      let colorTransitionProgress = 0;
+      const colorTransitionSpeed = 0.01;
+
+      /* 🌈 BEAUTIFUL COLOR PALETTES */
+      const flowerPalettes = [
+        // Pink Blossom
+        ["#ff4d94", "#ff66b2", "#ff99cc", "#ffb3e6", "#ffd6eb"],
+
+        // Sunset Glow
+        ["#ff6f61", "#ff9f1c", "#ffd166", "#f4a261", "#e76f51"],
+
+        // Lavender Dream
+        ["#9b5de5", "#b983ff", "#d6b3ff", "#f3d9ff", "#c77dff"],
+
+        // Ocean Bloom
+        ["#00b4d8", "#48cae4", "#90dbf4", "#caf0f8", "#0077b6"],
+
+        // Spring Garden
+        ["#2ec4b6", "#80ed99", "#caffbf", "#a7c957", "#6a994e"],
+
+        // Fire Flower
+        ["#ff5400", "#ff7b00", "#ff9f1c", "#ffd166", "#ffbe0b"],
+      ];
+
+      let paletteIndex = 0;
+      let currentPetalColors = flowerPalettes[paletteIndex];
+      let targetPetalColors =
+        flowerPalettes[(paletteIndex + 1) % flowerPalettes.length];
+
+      /* 🎨 COLOR HELPERS */
+      function hexToRgb(hex) {
+        return {
+          r: parseInt(hex.substr(1, 2), 16),
+          g: parseInt(hex.substr(3, 2), 16),
+          b: parseInt(hex.substr(5, 2), 16),
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        return (
+          "#" +
+          ((1 << 24) + (r << 16) + (g << 8) + b)
+            .toString(16)
+            .slice(1)
+        );
+      }
+
+      function interpolateColor(c1, c2, factor) {
+        const a = hexToRgb(c1);
+        const b = hexToRgb(c2);
+
+        return rgbToHex(
+          Math.round(a.r + (b.r - a.r) * factor),
+          Math.round(a.g + (b.g - a.g) * factor),
+          Math.round(a.b + (b.b - a.b) * factor)
+        );
+      }
+
+      /* 🌸 DRAW PETAL */
+      function drawPetal(angle, color) {
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate((rotationAngle * Math.PI) / 180);
+        ctx.rotate((angle * Math.PI) / 180);
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(60, 0, 90, 28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* 🌼 FLOWER CENTER */
+      function drawCenter() {
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate((rotationAngle * Math.PI) / 180);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffdd57";
+        ctx.shadowColor = "#ffb703";
+        ctx.shadowBlur = 15;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* 🌺 ANIMATION LOOP */
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        rotationAngle = (rotationAngle + rotationSpeed) % 360;
+
+        if (petalsDrawn >= totalPetals) {
+          colorTransitionProgress += colorTransitionSpeed;
+
+          if (colorTransitionProgress >= 1) {
+            colorTransitionProgress = 0;
+            paletteIndex = (paletteIndex + 1) % flowerPalettes.length;
+            currentPetalColors = targetPetalColors;
+            targetPetalColors =
+              flowerPalettes[(paletteIndex + 1) % flowerPalettes.length];
+          }
+        }
+
+        for (let i = 0; i < Math.min(petalsDrawn, totalPetals); i++) {
+          const angle = i * (360 / totalPetals);
+          const startColor =
+            currentPetalColors[i % currentPetalColors.length];
+          const endColor =
+            targetPetalColors[i % targetPetalColors.length];
+
+          const color =
+            petalsDrawn < totalPetals
+              ? startColor
+              : interpolateColor(
+                  startColor,
+                  endColor,
+                  colorTransitionProgress
+                );
+
+          drawPetal(angle, color);
+        }
+
+        if (petalsDrawn >= totalPetals) drawCenter();
+        if (petalsDrawn < totalPetals) petalsDrawn++;
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    </script>
+  </body>
+</html>
